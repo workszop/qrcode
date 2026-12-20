@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code Generator</title>
+    <title>QR Code Generator and Reader</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,9 +26,36 @@
             <button id="downloadBtn" class="download-btn">Download QR Code</button>
             <button id="clearBtn" class="clear-btn">Clear</button>
         </div>
+
+        <div class="divider"><span>or</span></div>
+
+        <div class="reader-section">
+            <h2>Read a QR Code</h2>
+            <p class="description">Upload an image of a QR code to read its text</p>
+
+            <label id="dropZone" class="drop-zone" for="fileInput">
+                <input type="file" id="fileInput" class="file-input" accept="image/*">
+                <span class="drop-title">Choose an image</span>
+                <span class="drop-hint">or drop it here, or paste it from the clipboard</span>
+            </label>
+
+            <p id="readStatus" class="read-status hidden" role="status"></p>
+
+            <div id="readResult" class="qr-container hidden">
+                <img id="readPreview" class="read-preview" alt="Uploaded image">
+                <label class="read-label" for="readText">Text in the QR code</label>
+                <textarea id="readText" class="read-text" rows="3" readonly></textarea>
+                <a id="openLink" class="open-link hidden" target="_blank" rel="noopener noreferrer">Open link</a>
+                <div>
+                    <button id="copyBtn" class="download-btn">Copy Text</button>
+                    <button id="readClearBtn" class="clear-btn">Clear</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js" integrity="sha384-kgapoJ184YmO0XnbSIH1J6dSp5rSYForqfjCgDat5yiSr8gjCnuTdRRCJXcVZ+pi" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
     <script src="script.js"></script>
 </body>
 </html>
