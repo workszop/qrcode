@@ -1,59 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-edu-page="lab">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Generate a QR code from a URL or text, and read the text of a QR code from an image. Everything runs in the browser.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=202612201400">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=202612201400">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=202612201400">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=202612201400">
+    <meta name="theme-color" content="#FFD500">
     <title>QR Code Generator and Reader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="colors_and_type.css">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <div class="container">
-        <h1>QR Code Generator</h1>
-        <p class="description">Enter a URL or text to generate a QR code</p>
+<body class="edu">
+    <header class="edu-header"><div class="edu-header-inner">
+        <img class="edu-logo" alt="edulab" src="edulab-mark-ink.png">
+        <span class="edu-wordmark">edulab</span>
+        <h1 class="edu-app-title">QR Codes</h1>
+    </div></header>
 
-        <div class="input-section">
-            <input
-                type="text"
-                id="textInput"
-                placeholder="Enter URL or text here..."
-                autocomplete="off"
-            >
-            <button id="generateBtn">Generate QR Code</button>
-        </div>
+    <main class="lab">
+        <section data-fit>
+            <div id="generator" class="card stage" data-tone="grape" data-state="empty">
+                <div class="card-head">
+                    <span class="tile-h">
+                        <span class="badge tone-ink"><i data-lucide="qr-code" class="ic" aria-hidden="true"></i></span>
+                        <h2>Generate</h2>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="field">
+                        <label for="textInput">URL or text</label>
+                        <input
+                            type="text"
+                            id="textInput"
+                            class="input"
+                            placeholder="https://example.com"
+                            autocomplete="off"
+                        >
+                    </div>
+                    <button type="button" id="generateBtn" class="edu-btn">Generate QR Code</button>
 
-        <div id="qrContainer" class="qr-container hidden">
-            <div id="qrcode"></div>
-            <button id="downloadBtn" class="download-btn">Download QR Code</button>
-            <button id="clearBtn" class="clear-btn">Clear</button>
-        </div>
+                    <p id="genStatus" class="status hidden" role="status"></p>
 
-        <div class="divider"><span>or</span></div>
-
-        <div class="reader-section">
-            <h2>Read a QR Code</h2>
-            <p class="description">Upload an image of a QR code to read its text</p>
-
-            <label id="dropZone" class="drop-zone" for="fileInput">
-                <input type="file" id="fileInput" class="file-input" accept="image/*">
-                <span class="drop-title">Choose an image</span>
-                <span class="drop-hint">or drop it here, or paste it from the clipboard</span>
-            </label>
-
-            <p id="readStatus" class="read-status hidden" role="status"></p>
-
-            <div id="readResult" class="qr-container hidden">
-                <img id="readPreview" class="read-preview" alt="Uploaded image">
-                <label class="read-label" for="readText">Text in the QR code</label>
-                <textarea id="readText" class="read-text" rows="3" readonly></textarea>
-                <a id="openLink" class="open-link hidden" target="_blank" rel="noopener noreferrer">Open link</a>
-                <div>
-                    <button id="copyBtn" class="download-btn">Copy Text</button>
-                    <button id="readClearBtn" class="clear-btn">Clear</button>
+                    <div id="qrContainer" class="result hidden">
+                        <div id="qrcode" class="qr-well"></div>
+                        <div class="actions">
+                            <button type="button" id="downloadBtn" class="btn-ghost">Download PNG</button>
+                            <button type="button" id="clearBtn" class="btn-ghost">Clear</button>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
 
+            <div id="reader" class="card stage" data-tone="blue" data-state="idle">
+                <div class="card-head">
+                    <span class="tile-h">
+                        <span class="badge tone-ink"><i data-lucide="scan-line" class="ic" aria-hidden="true"></i></span>
+                        <h2>Read</h2>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <label id="dropZone" class="drop-zone" for="fileInput">
+                        <input type="file" id="fileInput" class="file-input" accept="image/*">
+                        <span class="edu-btn">Choose an image</span>
+                        <span class="drop-hint">or drop it here, or paste it from the clipboard</span>
+                    </label>
+
+                    <p id="readStatus" class="status hidden" role="status"></p>
+
+                    <div id="readResult" class="result hidden">
+                        <img id="readPreview" class="read-preview" alt="Uploaded image">
+                        <div class="field">
+                            <label for="readText">Text in the QR code</label>
+                            <textarea id="readText" class="input" rows="3" readonly></textarea>
+                        </div>
+                        <div class="actions">
+                            <button type="button" id="copyBtn" class="btn-ghost">Copy Text</button>
+                            <a id="openLink" class="btn-ghost hidden" target="_blank" rel="noopener noreferrer">Open link</a>
+                            <button type="button" id="readClearBtn" class="btn-ghost">Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/lucide@1.57.0/dist/umd/lucide.min.js" integrity="sha384-Qp5jsYqEgOGiWD8YMQ6yXIycASOePxr9mmbt+Ua0Wu1IScYxo0Pxf7o3Kx6NWJID" crossorigin="anonymous" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js" integrity="sha384-kgapoJ184YmO0XnbSIH1J6dSp5rSYForqfjCgDat5yiSr8gjCnuTdRRCJXcVZ+pi" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
     <script src="script.js"></script>

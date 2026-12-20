@@ -13,6 +13,8 @@ const qrContainer = document.getElementById('qrContainer');
 const qrCodeDiv = document.getElementById('qrcode');
 const downloadBtn = document.getElementById('downloadBtn');
 const clearBtn = document.getElementById('clearBtn');
+const generatorPanel = document.getElementById('generator');
+const genStatus = document.getElementById('genStatus');
 
 // Generate QR code when button is clicked
 generateBtn.addEventListener('click', generateQRCode);
@@ -34,19 +36,20 @@ async function generateQRCode() {
     const text = textInput.value.trim();
 
     if (text === '') {
-        alert('Please enter a URL or text!');
+        showGenerateError('Enter a URL or text first.');
+        textInput.focus();
         return;
     }
 
     if (typeof QRCode === 'undefined') {
-        alert('The QR code generator could not be loaded. Check your internet connection and reload the page.');
+        showGenerateError('The QR code generator could not be loaded. Check your internet connection and reload the page.');
         return;
     }
 
     const canvas = await createQRCanvas(text);
 
     if (!canvas) {
-        alert('This text is too long to fit in a QR code. Shorten it and try again.');
+        showGenerateError('This text is too long to fit in a QR code. Shorten it and try again.');
         return;
     }
 
@@ -56,7 +59,20 @@ async function generateQRCode() {
     qrCodeDiv.title = text;
 
     // Show QR container
+    genStatus.classList.add('hidden');
     qrContainer.classList.remove('hidden');
+    generatorPanel.dataset.state = 'ready';
+}
+
+// Shows a message in the generator panel in place of the QR code
+function showGenerateError(message) {
+    qrCodeDiv.innerHTML = '';
+    qrCodeDiv.removeAttribute('title');
+    qrContainer.classList.add('hidden');
+    genStatus.textContent = message;
+    genStatus.classList.add('error');
+    genStatus.classList.remove('hidden');
+    generatorPanel.dataset.state = 'error';
 }
 
 // Draws the text as a QR code on a new canvas, at the strongest error
@@ -98,6 +114,8 @@ function clearQRCode() {
     qrCodeDiv.innerHTML = '';
     qrCodeDiv.removeAttribute('title');
     qrContainer.classList.add('hidden');
+    genStatus.classList.add('hidden');
+    generatorPanel.dataset.state = 'empty';
     textInput.value = '';
     textInput.focus();
 }
@@ -114,7 +132,7 @@ function downloadQRCode() {
         // If image exists, use it
         downloadImage(img.src);
     } else {
-        alert('Please generate a QR code first!');
+        showGenerateError('Generate a QR code first.');
     }
 }
 
@@ -141,6 +159,7 @@ const readText = document.getElementById('readText');
 const openLink = document.getElementById('openLink');
 const copyBtn = document.getElementById('copyBtn');
 const readClearBtn = document.getElementById('readClearBtn');
+const readerPanel = document.getElementById('reader');
 
 // Longest image side, in pixels, for each decoding attempt. A code that is
 // missed at one size is often found at another, so several are tried in turn.
@@ -217,6 +236,7 @@ async function readQRCodeFromFile(file) {
 
     hideReadResult();
     setReadStatus('Reading the image...', false);
+    readerPanel.dataset.state = 'reading';
 
     const url = URL.createObjectURL(file);
     let image;
@@ -354,6 +374,7 @@ function showReadResult(text, url) {
     }
     copyBtn.textContent = 'Copy Text';
     readResult.classList.remove('hidden');
+    readerPanel.dataset.state = 'done';
 }
 
 function hideReadResult() {
@@ -372,11 +393,13 @@ function clearReadResult() {
     readRequest++;
     hideReadResult();
     readStatus.classList.add('hidden');
+    readerPanel.dataset.state = 'idle';
 }
 
 function showReadError(message) {
     hideReadResult();
     setReadStatus(message, true);
+    readerPanel.dataset.state = 'error';
 }
 
 function setReadStatus(message, isError) {
@@ -412,3 +435,17 @@ async function copyReadText() {
         copyBtn.textContent = 'Copy Text';
     }, 2000);
 }
+
+// ---------------------------------------------------------------------------
+// Icons
+// ---------------------------------------------------------------------------
+
+// The icon library loads asynchronously and may arrive after this script
+function renderIcons() {
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+}
+
+window.addEventListener('load', renderIcons);
+renderIcons();
